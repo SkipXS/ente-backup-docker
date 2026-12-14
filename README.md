@@ -58,6 +58,9 @@ kopieren. SSH aktivieren: *Systemsteuerung → Terminal*.
 - **Termin:** `EXPORT_WEEKDAY` (1=Mo … 7=So) und `EXPORT_HOUR`. Standard ist Sonntag zwischen 3 und 4 Uhr.
   War das NAS zum Termin aus, wird die Sicherung nachgeholt, sobald die letzte mehr als 7 Tage
   zurückliegt (ebenfalls ab `EXPORT_HOUR`).
+- **EXPORT_JOBS:** wie viele Dateien gleichzeitig geladen werden (Standard 16). Ein höherer Wert, z. B.
+  32, kann die erste Sicherung beschleunigen, wenn die Leitung nicht ausgelastet ist. Er kann aber auch
+  mehr `retrying`-Meldungen bringen. Für die wöchentlichen Sicherungen spielt der Wert kaum eine Rolle.
 
 ### 3. Image bauen und Container starten
 

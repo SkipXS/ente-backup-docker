@@ -14,6 +14,7 @@ EXPORT_WEEKDAY="${EXPORT_WEEKDAY:-7}"      # 1 = Montag ... 7 = Sonntag
 EXPORT_HOUR="${EXPORT_HOUR:-3}"            # Stunde (0-23)
 RUN_ON_START="${RUN_ON_START:-false}"
 EXCLUDE_SHARED="${EXCLUDE_SHARED:-true}"
+EXPORT_JOBS="${EXPORT_JOBS:-16}"                   # gleichzeitige Downloads (Standard der CLI: 16)
 MERGED_DIR="/export/${MERGED_DIR_NAME:-Alle Fotos}"
 SYNC_DIR="/export/.ente-sync"
 VAULT_KEY_FILE="/cli-data/vault-key"
@@ -39,7 +40,7 @@ export ENTE_CLI_VAULT_KEY
 # ---------- Export ----------
 export_account() {
     local name="$1" target="$SYNC_DIR/$1"
-    local args=(photos export "$target" --account "$name" --no-input --hardlinks)
+    local args=(photos export "$target" --account "$name" --no-input --hardlinks --jobs "$EXPORT_JOBS")
     [ "$EXCLUDE_SHARED" = "true" ] && args+=(--exclude-shared)
     mkdir -p "$target" && chown "$PUID:$PGID" "$target"
     log "Exportiere Konto '$name' ..."

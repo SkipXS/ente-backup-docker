@@ -29,6 +29,9 @@ services:
       # true = jedes Album nur beim Besitzer exportieren -> gemeinsame Alben nicht doppelt
       EXCLUDE_SHARED: "true"
 
+      # Gleichzeitige Downloads (Standard 16). Mehr kann schneller sein, aber auch mehr Abbrueche bringen.
+      EXPORT_JOBS: "16"
+
       # Name des gemeinsamen Ordners mit allen Fotos (innerhalb des Ziel-Volumes)
       MERGED_DIR_NAME: "Alle Fotos"
     volumes:

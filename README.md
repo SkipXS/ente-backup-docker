@@ -170,8 +170,11 @@ Wegen der Hardlinks gilt:
 - **Einfache Kopier- oder Sync-Programme** sehen jeden Hardlink als eigene Datei. Ein Foto, das in drei
   Alben liegt, belegt am Ziel dann dreimal Platz. Es geht nichts kaputt, es braucht nur mehr Speicher.
   Wird der ganze Ordner `Ente-Backup` gesichert, kommt der Arbeitsordner noch einmal obendrauf.
-- Schlägt die Sicherung eines Kontos fehl, bleibt `Alle Fotos` unverändert. Der nächste Versuch folgt
-  zum nächsten Termin, oder ihr startet ihn mit `once` von Hand.
+- Schlagen einzelne Dateien fehl (z. B. `operation timed out` bei großen Videos), wird `Alle Fotos`
+  trotzdem mit allem aufgebaut, was angekommen ist. Das Protokoll meldet dann `Sicherung UNVOLLSTAENDIG`.
+  Die fehlenden Dateien werden beim nächsten Termin nachgeladen, oder ihr startet die Sicherung mit
+  `once` von Hand. Ist noch gar nichts exportiert, z. B. weil kein Konto angemeldet ist, bleibt
+  `Alle Fotos` unverändert.
 
 ## Lizenz
 

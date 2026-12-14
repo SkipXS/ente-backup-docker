@@ -142,16 +142,25 @@ run_backup() {
         return 1
     fi
     check_hardlinks || return 1
-    local failed=0 name
+    local failed=0 has_data=0 name
     for name in $ACCOUNTS; do
         export_account "$name" || failed=1
+        # Es gibt Exportdaten (aus diesem oder einem frueheren Lauf), wenn der Arbeitsordner nicht leer ist
+        [ -n "$(ls -A "$SYNC_DIR/$name" 2>/dev/null)" ] && has_data=1
     done
+    if [ "$has_data" -eq 0 ]; then
+        log "Noch keine Exportdaten vorhanden – gemeinsamer Ordner bleibt unveraendert."
+        return 1
+    fi
+    # Auch bei Teilfehlern aufbauen: Der Arbeitsordner behaelt alles bereits Geladene,
+    # fehlgeschlagene Dateien werden beim naechsten Lauf nachgeladen.
+    build_merged
+    date '+%Y-%m-%d' > "$STAMP_FILE"
     if [ "$failed" -eq 0 ]; then
-        build_merged
-        date '+%Y-%m-%d' > "$STAMP_FILE"
         log "Sicherung komplett."
     else
-        log "Mindestens ein Konto ist fehlgeschlagen – gemeinsamer Ordner bleibt unveraendert."
+        log "Sicherung UNVOLLSTAENDIG: Bei mindestens einem Konto fehlen Dateien (siehe Meldungen oben)."
+        log "Gemeinsamer Ordner wurde mit allem Vorhandenen aktualisiert. Fehlendes wird beim naechsten Lauf nachgeladen."
     fi
     return "$failed"
 }

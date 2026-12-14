@@ -131,3 +131,7 @@ Wegen der Hardlinks gilt:
   Wird der ganze Ordner `Ente-Backup` gesichert, kommt der Arbeitsordner noch einmal obendrauf.
 - Schlägt die Sicherung eines Kontos fehl, bleibt `Alle Fotos` unverändert. Der nächste Versuch folgt
   zum nächsten Termin, oder ihr startet ihn mit `once` von Hand.
+
+## Lizenz
+
+[MIT](LICENSE)

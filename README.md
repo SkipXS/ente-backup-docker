@@ -116,14 +116,20 @@ dafür liegt in `config/vault-key` und muss erhalten bleiben. Den Ordner wie ein
 Die erste Sicherung kann je nach Bibliotheksgröße viele Stunden dauern. Damit ihr nicht bis zum ersten
 Termin warten müsst, könnt ihr sie sofort starten:
 
-**Variante A: Docker-App (ohne SSH)**
+**Variante A: Terminal in der Docker-App (ohne SSH)**
 
-1. In der `docker-compose.yaml` vorübergehend `RUN_ON_START: "true"` setzen.
-2. Den Container bzw. das Projekt neu starten. Den Fortschritt zeigt der Reiter **Protokoll**.
-3. Nach der ersten Sicherung wieder `RUN_ON_START: "false"` setzen, sonst wird bei jedem Neustart gesichert.
+Im Reiter **Terminal** des Containers eingeben:
 
-Die erste Sicherung **nicht** im Terminal-Reiter mit `/entrypoint.sh once` starten: Wird das Fenster
-geschlossen, bricht die Sicherung ab.
+```sh
+setsid nohup /entrypoint.sh once > /proc/1/fd/1 2>&1 &
+```
+
+Die Sicherung läuft dann im Hintergrund weiter, auch wenn das Terminal-Fenster geschlossen wird. Ihre
+Ausgaben erscheinen im Reiter **Protokoll**. Ein einfaches `/entrypoint.sh once` ohne den Zusatz würde
+beim Schließen des Fensters abbrechen.
+
+Alternativ: in der `docker-compose.yaml` vorübergehend `RUN_ON_START: "true"` setzen, den Container neu
+starten und danach wieder `"false"` setzen.
 
 **Variante B: per SSH**, läuft im Hintergrund weiter:
 
@@ -141,7 +147,7 @@ Danach sichert der Container automatisch jede Woche zum eingestellten Termin.
 |-----------------------|---------------------------------------|---------------------------------------------------------------------|
 | Konto anmelden        | `/entrypoint.sh login <name>`         | `sudo docker exec -it ente-backup /entrypoint.sh login <name>`      |
 | Konten anzeigen       | `/entrypoint.sh account list`         | `sudo docker exec -it ente-backup /entrypoint.sh account list`      |
-| Sofort sichern        | `RUN_ON_START` nutzen (siehe oben)    | `sudo docker exec -d ente-backup /entrypoint.sh once`               |
+| Sofort sichern        | `setsid nohup /entrypoint.sh once > /proc/1/fd/1 2>&1 &` | `sudo docker exec -d ente-backup /entrypoint.sh once`               |
 | CLI aktualisieren     | Projekt neu bauen und starten         | `sudo docker compose build --no-cache && sudo docker compose up -d` |
 
 ## Hinweise

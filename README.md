@@ -59,58 +59,90 @@ kopieren. SSH aktivieren: *Systemsteuerung → Terminal*.
   War das NAS zum Termin aus, wird die Sicherung nachgeholt, sobald die letzte mehr als 7 Tage
   zurückliegt (ebenfalls ab `EXPORT_HOUR`).
 
-### 3. Image bauen
+### 3. Image bauen und Container starten
+
+**Docker-App:** *Projekt → Erstellen*, als Pfad den Ordner aus Schritt 1 wählen und die
+`docker-compose.yaml` übernehmen. Das Projekt starten.
+
+**Oder per SSH:**
 
 ```sh
 cd /volume1/docker/ente-backup
-sudo docker compose build
+sudo docker compose up -d --build
 ```
 
-Dabei wird die neueste offizielle Ente CLI heruntergeladen und per Prüfsumme kontrolliert.
+Beim Bauen wird die neueste offizielle Ente CLI heruntergeladen und per Prüfsumme kontrolliert. Der
+Container läuft danach und wartet auf seinen Termin. Solange kein Konto angemeldet ist, passiert nichts.
 
-### 4. Beide Konten anmelden (einmalig)
+### 4. Konten anmelden (einmalig)
 
-Die Namen müssen zu `ACCOUNTS` passen:
+Die Namen müssen genau zu `ACCOUNTS` passen. Die CLI fragt nach E-Mail, Passwort und gegebenenfalls dem
+2FA- bzw. E-Mail-Code.
+
+**Variante A: Terminal in der Docker-App (ohne SSH)**
+
+1. In der Docker-App unter *Container* den Container `ente-backup` öffnen.
+2. Zum Reiter **Terminal** wechseln.
+3. Auf **Hinzufügen** klicken und `/bin/bash` wählen bzw. eintragen.
+4. In der Konsole für jedes Konto eingeben:
+
+   ```sh
+   /entrypoint.sh login anna
+   /entrypoint.sh login ben
+   ```
+
+5. Prüfen, ob beide Konten angemeldet sind:
+
+   ```sh
+   /entrypoint.sh account list
+   ```
+
+Wichtig: Immer über `/entrypoint.sh` aufrufen und nicht direkt `ente ...`. Nur so läuft die CLI mit
+dem richtigen Benutzer und dem Vault-Schlüssel.
+
+**Variante B: per SSH**
 
 ```sh
-sudo docker compose run --rm ente-backup login anna
-sudo docker compose run --rm ente-backup login ben
+sudo docker exec -it ente-backup /entrypoint.sh login anna
+sudo docker exec -it ente-backup /entrypoint.sh login ben
+sudo docker exec -it ente-backup /entrypoint.sh account list
 ```
 
-Die CLI fragt nach E-Mail, Passwort und gegebenenfalls dem 2FA- bzw. E-Mail-Code. Das Passwort wird nicht
-gespeichert, nur eine verschlüsselte Sitzung im Ordner `config`. Der Schlüssel dafür liegt in
-`config/vault-key` und muss erhalten bleiben. Den Ordner wie ein Passwort behandeln.
+Das Passwort wird nicht gespeichert, nur eine verschlüsselte Sitzung im Ordner `config`. Der Schlüssel
+dafür liegt in `config/vault-key` und muss erhalten bleiben. Den Ordner wie ein Passwort behandeln.
 
-Prüfen:
+### 5. Erste Sicherung
+
+Die erste Sicherung kann je nach Bibliotheksgröße viele Stunden dauern. Damit ihr nicht bis zum ersten
+Termin warten müsst, könnt ihr sie sofort starten:
+
+**Variante A: Docker-App (ohne SSH)**
+
+1. In der `docker-compose.yaml` vorübergehend `RUN_ON_START: "true"` setzen.
+2. Den Container bzw. das Projekt neu starten. Den Fortschritt zeigt der Reiter **Protokoll**.
+3. Nach der ersten Sicherung wieder `RUN_ON_START: "false"` setzen, sonst wird bei jedem Neustart gesichert.
+
+Die erste Sicherung **nicht** im Terminal-Reiter mit `/entrypoint.sh once` starten: Wird das Fenster
+geschlossen, bricht die Sicherung ab.
+
+**Variante B: per SSH**, läuft im Hintergrund weiter:
 
 ```sh
-sudo docker compose run --rm ente-backup account list
+sudo docker exec -d ente-backup /entrypoint.sh once
 ```
 
-### 5. Erste Sicherung und Dauerbetrieb
+Den Fortschritt seht ihr dabei am wachsenden Ordner `.ente-sync/<name>/`. Am Ende entsteht `Alle Fotos`.
 
-Die erste Sicherung kann je nach Bibliotheksgröße viele Stunden dauern. Am besten einmal direkt starten:
-
-```sh
-sudo docker compose run --rm ente-backup once
-```
-
-Danach den Container dauerhaft starten. Er sichert dann jede Woche zum eingestellten Termin:
-
-```sh
-sudo docker compose up -d
-sudo docker compose logs -f
-```
-
-Der Container erscheint danach auch in der UGOS-Docker-App.
+Danach sichert der Container automatisch jede Woche zum eingestellten Termin.
 
 ## Nützliche Befehle
 
-| Zweck                      | Befehl                                                               |
-|----------------------------|----------------------------------------------------------------------|
-| Sofort sichern             | `sudo docker compose run --rm ente-backup once`                      |
-| Konten anzeigen            | `sudo docker compose run --rm ente-backup account list`              |
-| CLI aktualisieren          | `sudo docker compose build --no-cache && sudo docker compose up -d`  |
+| Zweck                 | Terminal in der Docker-App            | per SSH                                                             |
+|-----------------------|---------------------------------------|---------------------------------------------------------------------|
+| Konto anmelden        | `/entrypoint.sh login <name>`         | `sudo docker exec -it ente-backup /entrypoint.sh login <name>`      |
+| Konten anzeigen       | `/entrypoint.sh account list`         | `sudo docker exec -it ente-backup /entrypoint.sh account list`      |
+| Sofort sichern        | `RUN_ON_START` nutzen (siehe oben)    | `sudo docker exec -d ente-backup /entrypoint.sh once`               |
+| CLI aktualisieren     | Projekt neu bauen und starten         | `sudo docker compose build --no-cache && sudo docker compose up -d` |
 
 ## Hinweise
 

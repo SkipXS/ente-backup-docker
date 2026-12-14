@@ -1,0 +1,13 @@
+# Anmeldedaten und Vault-Schluessel der Ente CLI – niemals einchecken
+config/
+cli-data/
+vault-key
+*.json.secret
+
+# Lokale Exporte
+export/
+Ente-Backup/
+
+# Lokale Overrides
+.env
+docker-compose.override.yml

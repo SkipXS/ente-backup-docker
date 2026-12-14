@@ -1,0 +1,37 @@
+services:
+  ente-backup:
+    build:
+      context: .
+      args:
+        ENTE_CLI_VERSION: latest   # oder feste Version, z. B. v0.3.1
+    image: ente-backup:latest
+    container_name: ente-backup
+    restart: unless-stopped
+    stdin_open: true               # noetig fuer die interaktive Anmeldung
+    tty: true
+    environment:
+      TZ: Europe/Berlin
+      PUID: "1000"                 # Benutzer-ID, dem die Dateien gehoeren sollen (per SSH: "id <benutzer>")
+      PGID: "10"                   # Gruppen-ID (UGOS: meist 10 = admin)
+
+      # Namen der angemeldeten Ente-Konten (frei waehlbar, durch Leerzeichen getrennt)
+      ACCOUNTS: "anna ben"
+
+      # Woechentlicher Termin: Wochentag 1=Mo ... 7=So, Stunde 0-23
+      EXPORT_WEEKDAY: "7"
+      EXPORT_HOUR: "3"
+      RUN_ON_START: "false"        # "true" = beim Containerstart zusaetzlich sofort sichern
+
+      # true = jedes Album nur beim Besitzer exportieren -> gemeinsame Alben nicht doppelt
+      EXCLUDE_SHARED: "true"
+
+      # Name des gemeinsamen Ordners mit allen Fotos (innerhalb des Ziel-Volumes)
+      MERGED_DIR_NAME: "Alle Fotos"
+    volumes:
+      # ===== HIER DEN ZIELORDNER AUF DEM NAS EINSTELLEN =====
+      # -> HDD-Volume: Fotos/Videos (gross). Arbeitsordner und "Alle Fotos" muessen auf
+      #    DEMSELBEN Volume liegen, sonst funktionieren die Hardlinks nicht.
+      - /volume1/Fotos/Ente-Backup:/export
+      # Anmeldedaten + Vault-Schluessel der Ente CLI (nicht loeschen, nicht freigeben)
+      # -> NVMe/SSD-Volume (wenige KB, z. B. dort, wo auch Docker liegt), damit die HDDs schlafen koennen
+      - /volume2/docker/ente-backup/config:/cli-data

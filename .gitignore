@@ -10,4 +10,4 @@ Ente-Backup/
 
 # Lokale Overrides
 .env
-docker-compose.override.yml
+docker-compose.override.yaml

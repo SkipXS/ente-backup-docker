@@ -47,10 +47,10 @@ Hinweise:
 
 ### 1. Dateien aufs NAS kopieren
 
-Den Ordner (`Dockerfile`, `entrypoint.sh`, `docker-compose.yml`) z. B. nach `/volume1/docker/ente-backup/`
+Den Ordner (`Dockerfile`, `entrypoint.sh`, `docker-compose.yaml`) z. B. nach `/volume1/docker/ente-backup/`
 kopieren. SSH aktivieren: *Systemsteuerung → Terminal*.
 
-### 2. `docker-compose.yml` anpassen
+### 2. `docker-compose.yaml` anpassen
 
 - **Zielordner:** In der Zeile `- /volume1/Fotos/Ente-Backup:/export` nur den Teil **vor** dem Doppelpunkt ändern.
 - **PUID/PGID:** damit die Dateien deinem Benutzer gehören. Per SSH mit `id <benutzername>` herausfinden.

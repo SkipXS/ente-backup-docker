@@ -137,7 +137,7 @@ check_hardlinks() {
 
 run_backup() {
     if [ -z "$ACCOUNTS" ]; then
-        log "FEHLER: ACCOUNTS ist leer. Bitte in docker-compose.yml eintragen."
+        log "FEHLER: ACCOUNTS ist leer. Bitte in docker-compose.yaml eintragen."
         return 1
     fi
     check_hardlinks || return 1

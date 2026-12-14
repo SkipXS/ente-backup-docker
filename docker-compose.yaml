@@ -7,8 +7,12 @@ services:
     image: ente-backup:latest
     container_name: ente-backup
     restart: unless-stopped
-    stdin_open: true               # noetig fuer die interaktive Anmeldung
-    tty: true
+    # Logs begrenzen: max. 3 Dateien a 10 MB, aeltere werden automatisch geloescht
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
       TZ: Europe/Berlin
       PUID: "1000"                 # Benutzer-ID, dem die Dateien gehoeren sollen (per SSH: "id <benutzer>")

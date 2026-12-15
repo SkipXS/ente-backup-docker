@@ -64,10 +64,11 @@ merge_account() {
     local -a files=()
     local -A conflict=()
 
-    # Dateiliste (ohne Verwaltungs- und temporaere Dateien der CLI)
+    # Dateiliste (ohne Verwaltungs- und temporaere Dateien der CLI und ohne die
+    # Metadaten-Ordner "Album/metadata/*.json" - die bleiben im Arbeitsordner .ente-sync)
     while IFS= read -r -d '' rel; do files+=("${rel#./}"); done < <(
         cd "$src" && find . -type f ! -path './export.json' ! -path '*/metadata.json' \
-                         ! -path '*/.*' ! -name '*.tmp.*' -print0)
+                         ! -path './*/metadata/*' ! -path '*/.*' ! -name '*.tmp.*' -print0)
 
     split_name() {   # setzt base (Pfad ohne Endung) und ext (".jpg" oder "")
         file="${1##*/}"

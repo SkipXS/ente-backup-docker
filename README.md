@@ -164,6 +164,10 @@ Danach sichert der Container automatisch jede Woche zum eingestellten Termin.
 Sichert nur den Ordner **`Alle Fotos`** und lasst `.ente-sync` aus. `Alle Fotos` enthält jedes Foto und
 Video beider Konten. Den Arbeitsordner kann die CLI jederzeit neu aus Ente herunterladen.
 
+Die Metadaten-Dateien der CLI (`<Album>/metadata/*.json` mit Aufnahmedatum, Ort, Beschreibung usw.
+aus Ente) liegen nur im Arbeitsordner, nicht in `Alle Fotos`. Wer sie extern mitsichern will, z. B. für
+einen späteren Umzug in eine andere Fotoverwaltung, sichert `.ente-sync` zusätzlich.
+
 Wegen der Hardlinks gilt:
 - **Programme, die Hardlinks oder Inhalte erkennen** (Btrfs-Snapshots, `rsync -H`, restic, Borg, Kopia,
   Duplicacy), speichern jedes Foto nur einmal.
